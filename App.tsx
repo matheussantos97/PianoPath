@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
-  Modal,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -29,6 +29,8 @@ import {
 } from './src/lib/database';
 import { curriculum, LearningStatus, LearningTopic } from './src/data/curriculum';
 import { repertoire } from './src/data/repertoire';
+import { lessonContent } from './src/data/lessonContent';
+import LessonIllustration from './src/components/LessonIllustration';
 
 const colors = {
   bg: '#0E1016',
@@ -193,6 +195,7 @@ function LearnListScreen({ navigation }: any) {
 function TopicScreen({ route, navigation }: any) {
   const db = useSQLiteContext();
   const topic = curriculum.find((item) => item.id === route.params.topicId)!;
+  const lesson = lessonContent[topic.id];
   const [progress, setProgress] = useState(getTopicProgress(db, topic.id));
   const [timerRunning, setTimerRunning] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -218,6 +221,14 @@ function TopicScreen({ route, navigation }: any) {
     updateTopicNotes(db, topic.id, notes);
     refresh();
   };
+  const openVideoSearch = async (search: string) => {
+    const query = encodeURIComponent(search);
+    try {
+      await Linking.openURL(`https://www.youtube.com/results?search_query=${query}`);
+    } catch {
+      Alert.alert('Não foi possível abrir o YouTube', 'Verifique sua conexão ou tente novamente mais tarde.');
+    }
+  };
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -228,6 +239,54 @@ function TopicScreen({ route, navigation }: any) {
       <Text style={styles.category}>{topic.category}</Text>
       <Text style={styles.topicTitle}>{topic.title}</Text>
       <Text style={styles.lead}>{topic.description}</Text>
+
+      <Card>
+        <Text style={styles.sectionTitle}>Entenda o assunto</Text>
+        <Text style={styles.lessonText}>{lesson.introduction}</Text>
+        {lesson.visual && <LessonIllustration visual={lesson.visual} />}
+      </Card>
+
+      {lesson.sections.map((section, index) => (
+        <Card key={section.heading}>
+          <Text style={styles.cardTitle}>{section.heading}</Text>
+          <Text style={styles.lessonText}>{section.explanation}</Text>
+          <View style={styles.exampleBox}>
+            <Text style={styles.exampleLabel}>EXEMPLO NO TECLADO</Text>
+            <Text style={styles.exampleText}>{section.example}</Text>
+          </View>
+          {index === 0 && !lesson.visual && <LessonIllustration visual="hands-together" />}
+        </Card>
+      ))}
+
+      <Card>
+        <Text style={styles.cardTitle}>Ideia principal</Text>
+        <Text style={styles.lessonText}>{lesson.takeaway}</Text>
+      </Card>
+
+      <Card>
+        <View style={styles.videoHeader}>
+          <Ionicons name="logo-youtube" size={24} color="#FF5A65" />
+          <Text style={styles.cardTitle}>Sugestões de videoaulas</Text>
+        </View>
+        <Text style={styles.cardSub}>
+          Estas buscas mostram vídeos atuais do YouTube relacionados ao conteúdo. Confira o professor e se a aula realmente ensina este tema.
+        </Text>
+        {[
+          { label: 'Aula explicada em português', query: `aula de piano ${topic.title} explicação português brasileiro` },
+          { label: 'Exercícios para praticar', query: `exercícios de piano ${topic.title} aula iniciante` },
+          { label: 'Demonstração no teclado', query: `${topic.title} piano demonstração teclado` },
+        ].map((suggestion) => (
+          <Pressable
+            key={suggestion.label}
+            style={styles.youtubeButton}
+            onPress={() => openVideoSearch(suggestion.query)}
+          >
+            <Ionicons name="logo-youtube" size={18} color={colors.text} />
+            <Text style={styles.buttonText}>{suggestion.label}</Text>
+            <Ionicons name="open-outline" size={16} color={colors.text} />
+          </Pressable>
+        ))}
+      </Card>
 
       {!available && (
         <Card>
@@ -505,6 +564,12 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 30, fontWeight: '800', marginBottom: 18 },
   topicTitle: { color: colors.text, fontSize: 28, fontWeight: '800', marginBottom: 8 },
   lead: { color: colors.muted, fontSize: 16, lineHeight: 24, marginBottom: 14 },
+  lessonText: { color: colors.text, fontSize: 14, lineHeight: 23, marginTop: 4 },
+  exampleBox: { backgroundColor: '#211F39', borderLeftWidth: 3, borderLeftColor: colors.gold, borderRadius: 10, padding: 12, marginTop: 12 },
+  exampleLabel: { color: colors.gold, fontSize: 10, fontWeight: '900', letterSpacing: 0.8, marginBottom: 5 },
+  exampleText: { color: colors.text, fontSize: 13, lineHeight: 20 },
+  videoHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  youtubeButton: { height: 46, borderRadius: 12, backgroundColor: '#B52436', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12 },
   eyebrow: { color: colors.purple, fontSize: 12, fontWeight: '800', letterSpacing: 1.2, marginBottom: 6 },
   sectionTitle: { color: colors.text, fontSize: 19, fontWeight: '800', marginTop: 8, marginBottom: 10 },
   card: { backgroundColor: colors.surface, borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#242836' },

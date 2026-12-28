@@ -13,6 +13,10 @@ PianoPath é um aplicativo Android de aprendizagem de piano desenvolvido em Reac
 - Árvore visual de habilidades e bloqueios por pré-requisitos.
 - Repertório com obras em domínio público e indicação de preparação necessária.
 - Estatísticas reais calculadas a partir do progresso registrado.
+- Aulas com explicações em etapas, exemplos práticos e ilustrações vetoriais offline.
+- Três buscas de videoaulas por tópico (aula, exercícios e demonstração), abertas no YouTube.
+
+As buscas do YouTube usam resultados atuais sem exibir títulos ou canais inventados. A API oficial não está configurada; uma chave da API embutida no aplicativo ficaria exposta no APK, por isso a versão atual abre buscas específicas para cada conteúdo.
 
 ## Tecnologias
 
