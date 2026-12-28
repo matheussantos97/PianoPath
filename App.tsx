@@ -31,6 +31,7 @@ import { curriculum, LearningStatus, LearningTopic } from './src/data/curriculum
 import { repertoire } from './src/data/repertoire';
 import { lessonContent } from './src/data/lessonContent';
 import LessonIllustration from './src/components/LessonIllustration';
+import NoteQuizScreen from './src/screens/NoteQuizScreen';
 
 const colors = {
   bg: '#0E1016',
@@ -124,6 +125,19 @@ function HomeScreen({ navigation }: any) {
         </Card>
       )}
 
+      <Card onPress={() => navigation.navigate('Aprender', { screen: 'Quiz' })}>
+        <View style={styles.taskRow}>
+          <View style={[styles.taskIcon, { backgroundColor: colors.purple }]}>
+            <Ionicons name="game-controller" size={19} color="#10131A" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>Desafio musical</Text>
+            <Text style={styles.cardSub}>Leia notas, toque escalas e monte acordes.</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+        </View>
+      </Card>
+
       <Text style={styles.sectionTitle}>Treino recomendado</Text>
       {['Aquecimento e técnica', 'Teoria aplicada', 'Repertório'].map((item, index) => (
         <Card key={item}>
@@ -165,6 +179,18 @@ function LearnListScreen({ navigation }: any) {
         />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
+        <Card onPress={() => navigation.navigate('Quiz')}>
+          <View style={styles.taskRow}>
+            <View style={[styles.taskIcon, { backgroundColor: colors.purple }]}>
+              <Ionicons name="game-controller" size={19} color="#10131A" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>Desafio musical</Text>
+              <Text style={styles.cardSub}>Treinamento, níveis e modo livre</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </View>
+        </Card>
         {filtered.map((topic) => {
           const item = getTopicProgress(db, topic.id);
           const available = isTopicAvailable(topic, progress);
@@ -392,6 +418,7 @@ function LearnStackScreen() {
     <LearnStack.Navigator screenOptions={{ headerShown: false }}>
       <LearnStack.Screen name="LearnList" component={LearnListScreen} />
       <LearnStack.Screen name="Topic" component={TopicScreen} />
+      <LearnStack.Screen name="Quiz" component={NoteQuizScreen} />
     </LearnStack.Navigator>
   );
 }

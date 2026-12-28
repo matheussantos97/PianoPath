@@ -19,6 +19,14 @@ export interface StudySession {
   notes: string;
 }
 
+export interface QuizLevelProgress {
+  level: number;
+  best_score: number;
+  attempts: number;
+  passed: number;
+  updated_at: string;
+}
+
 export async function initializeDatabase(db: SQLiteDatabase) {
   await db.execAsync(`
     PRAGMA foreign_keys = ON;
@@ -45,6 +53,13 @@ export async function initializeDatabase(db: SQLiteDatabase) {
       notes TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS quiz_level_progress (
+      level INTEGER PRIMARY KEY,
+      best_score INTEGER NOT NULL DEFAULT 0,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      passed INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
   `);
 
   for (const topic of curriculum) {
@@ -53,6 +68,13 @@ export async function initializeDatabase(db: SQLiteDatabase) {
        (topic_id, status, actual_minutes, confidence, notes, estimated_minutes, updated_at)
        VALUES (?, 'nao_iniciado', 0, 0, '', ?, ?)`,
       [topic.id, topic.estimatedMinutes, new Date().toISOString()]
+    );
+  }
+
+  for (const level of [1, 2, 3, 4]) {
+    await db.runAsync(
+      `INSERT OR IGNORE INTO quiz_level_progress (level, updated_at) VALUES (?, ?)`,
+      [level, new Date().toISOString()]
     );
   }
 }
@@ -104,5 +126,23 @@ export function addStudySession(db: SQLiteDatabase, topicId: string, minutes: nu
   db.runSync(
     'UPDATE topic_progress SET actual_minutes = actual_minutes + ?, updated_at = ? WHERE topic_id = ?',
     [minutes, new Date().toISOString(), topicId]
+  );
+}
+
+export function getQuizProgress(db: SQLiteDatabase): QuizLevelProgress[] {
+  return db.getAllSync<QuizLevelProgress>(
+    'SELECT * FROM quiz_level_progress ORDER BY level'
+  );
+}
+
+export function recordQuizAttempt(db: SQLiteDatabase, level: number, score: number, passed: boolean) {
+  db.runSync(
+    `UPDATE quiz_level_progress
+     SET best_score = MAX(best_score, ?),
+         attempts = attempts + 1,
+         passed = MAX(passed, ?),
+         updated_at = ?
+     WHERE level = ?`,
+    [score, passed ? 1 : 0, new Date().toISOString(), level]
   );
 }
