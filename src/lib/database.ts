@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { curriculum, LearningStatus } from '../data/curriculum';
+import { quizLevels } from '../data/noteQuiz';
 
 export interface TopicProgress {
   topic_id: string;
@@ -60,6 +61,13 @@ export async function initializeDatabase(db: SQLiteDatabase) {
       passed INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS note_quiz_level_progress (
+      level INTEGER PRIMARY KEY,
+      best_score INTEGER NOT NULL DEFAULT 0,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      passed INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
   `);
 
   for (const topic of curriculum) {
@@ -71,10 +79,10 @@ export async function initializeDatabase(db: SQLiteDatabase) {
     );
   }
 
-  for (const level of [1, 2, 3, 4]) {
+  for (const level of quizLevels) {
     await db.runAsync(
-      `INSERT OR IGNORE INTO quiz_level_progress (level, updated_at) VALUES (?, ?)`,
-      [level, new Date().toISOString()]
+      `INSERT OR IGNORE INTO note_quiz_level_progress (level, updated_at) VALUES (?, ?)`,
+      [level.id, new Date().toISOString()]
     );
   }
 }
@@ -131,13 +139,19 @@ export function addStudySession(db: SQLiteDatabase, topicId: string, minutes: nu
 
 export function getQuizProgress(db: SQLiteDatabase): QuizLevelProgress[] {
   return db.getAllSync<QuizLevelProgress>(
+    'SELECT * FROM note_quiz_level_progress ORDER BY level'
+  );
+}
+
+export function getLegacyQuizProgress(db: SQLiteDatabase): QuizLevelProgress[] {
+  return db.getAllSync<QuizLevelProgress>(
     'SELECT * FROM quiz_level_progress ORDER BY level'
   );
 }
 
 export function recordQuizAttempt(db: SQLiteDatabase, level: number, score: number, passed: boolean) {
   db.runSync(
-    `UPDATE quiz_level_progress
+    `UPDATE note_quiz_level_progress
      SET best_score = MAX(best_score, ?),
          attempts = attempts + 1,
          passed = MAX(passed, ?),

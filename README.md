@@ -1,6 +1,6 @@
-# PianoPath
+# Passo a Piano
 
-PianoPath é um aplicativo Android de aprendizagem de piano desenvolvido em React Native com Expo.
+Passo a Piano é um aplicativo Android de aprendizagem de piano desenvolvido em React Native com Expo.
 
 ## Funcionalidades da primeira versão
 
@@ -15,9 +15,10 @@ PianoPath é um aplicativo Android de aprendizagem de piano desenvolvido em Reac
 - Estatísticas reais calculadas a partir do progresso registrado.
 - Aulas com explicações em etapas, exemplos práticos e ilustrações vetoriais offline.
 - Três buscas de videoaulas por tópico (aula, exercícios e demonstração), abertas no YouTube.
-- Minigame com treinamento antes de cada nível, partitura interativa, teclado de duas oitavas e notas sintetizadas offline.
-- Modo livre configurável que mistura leitura, reconhecimento de teclas, escalas e acordes até o nível escolhido.
-- Progresso e melhores pontuações dos níveis salvos no SQLite; 80% de acerto libera o próximo nível.
+- Minigame com 12 níveis curtos em quatro módulos, incluindo leitura, alterações, tons e semitons, escalas e tríades.
+- Modo livre configurável que mistura desafios de todos os níveis até o limite escolhido.
+- Progresso da nova trilha salvo no SQLite; o histórico anterior do minigame continua disponível e não libera os novos níveis.
+- Área Aprender organizada em módulos menores e expansíveis para facilitar a navegação pelos tópicos.
 
 As buscas do YouTube usam resultados atuais sem exibir títulos ou canais inventados. A API oficial não está configurada; uma chave da API embutida no aplicativo ficaria exposta no APK, por isso a versão atual abre buscas específicas para cada conteúdo.
 

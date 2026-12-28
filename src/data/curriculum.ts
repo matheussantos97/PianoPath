@@ -348,3 +348,28 @@ export const curriculum: LearningTopic[] = [
     masteryCriteria: ['Apresenta uma obra com forma, técnica e interpretação consistentes']
   }
 ];
+
+export interface CurriculumModule {
+  id: string;
+  title: string;
+  description: string;
+  topicIds: string[];
+}
+
+export const curriculumModules: CurriculumModule[] = [
+  { id: 'instrumento-teclado', title: 'Instrumento e teclado', description: 'Conheça o piano e localize as notas.', topicIds: ['conhecendo-piano', 'notas-teclado'] },
+  { id: 'postura-maos', title: 'Postura e mãos', description: 'Prepare o corpo e desenvolva o controle dos dedos.', topicIds: ['postura', 'independencia'] },
+  { id: 'ritmo', title: 'Pulso e ritmo', description: 'Entenda a pulsação e as figuras rítmicas.', topicIds: ['ritmo-pulso'] },
+  { id: 'clave-sol', title: 'Leitura na clave de Sol', description: 'Leia as notas nas linhas e nos espaços.', topicIds: ['pentagrama'] },
+  { id: 'clave-fa-fluencia', title: 'Clave de Fá e fluência', description: 'Leia a mão esquerda e pratique leitura contínua.', topicIds: ['clave-fa', 'leitura-primeira-vista'] },
+  { id: 'intervalos', title: 'Distâncias entre notas', description: 'Compare alturas e reconheça intervalos.', topicIds: ['intervalos'] },
+  { id: 'escalas-maiores', title: 'Escalas maiores', description: 'Construa tonalidades maiores e aplique a fórmula.', topicIds: ['escalas-maiores'] },
+  { id: 'escalas-menores', title: 'Escalas menores e pentatônicas', description: 'Explore diferentes sonoridades e formas de escala.', topicIds: ['escalas-menores', 'pentatonica'] },
+  { id: 'triades', title: 'Tríades maiores e menores', description: 'Monte acordes básicos e compare suas terças.', topicIds: ['triades-maiores', 'triades-menores'] },
+  { id: 'acordes-inversoes', title: 'Acordes e inversões', description: 'Amplie as tríades e movimente suas posições.', topicIds: ['acordes-quatro', 'inversoes'] },
+  { id: 'harmonia-funcional', title: 'Campo e funções harmônicas', description: 'Entenda como os acordes se relacionam.', topicIds: ['campo-harmonico', 'harmonia-funcional'] },
+  { id: 'tecnica-teclado', title: 'Coordenação e arpejos', description: 'Una as mãos e ganhe fluidez nos movimentos.', topicIds: ['coordenacao-maos', 'arpejos'] },
+  { id: 'expressao-musical', title: 'Expressão e musicalidade', description: 'Trabalhe dinâmica, pedal e interpretação.', topicIds: ['pedal', 'dinamica', 'interpretacao'] },
+  { id: 'estilos-improvisacao', title: 'Acompanhamento e estilos', description: 'Aplique harmonia em ritmos e improvisos.', topicIds: ['acompanhamento', 'bossa-nova', 'jazz-basico', 'improvisacao'] },
+  { id: 'repertorio', title: 'Repertório', description: 'Aplique os fundamentos em peças completas.', topicIds: ['repertorio-iniciante', 'repertorio-avancado'] },
+];

@@ -27,7 +27,7 @@ import {
   updateTopicStatus,
   TopicProgress,
 } from './src/lib/database';
-import { curriculum, LearningStatus, LearningTopic } from './src/data/curriculum';
+import { curriculum, curriculumModules, LearningStatus, LearningTopic } from './src/data/curriculum';
 import { repertoire } from './src/data/repertoire';
 import { lessonContent } from './src/data/lessonContent';
 import LessonIllustration from './src/components/LessonIllustration';
@@ -160,11 +160,15 @@ function HomeScreen({ navigation }: any) {
 function LearnListScreen({ navigation }: any) {
   const db = useSQLiteContext();
   const [query, setQuery] = useState('');
+  const [expandedModules, setExpandedModules] = useState<string[]>(['instrumento-teclado']);
   const progress = getAllProgress(db);
-  const filtered = curriculum.filter((topic) =>
-    topic.title.toLowerCase().includes(query.toLowerCase()) ||
-    topic.category.toLowerCase().includes(query.toLowerCase())
-  );
+  const normalizedQuery = query.trim().toLowerCase();
+  const toggleModule = (moduleId: string) => {
+    setExpandedModules((current) => current.includes(moduleId)
+      ? current.filter((id) => id !== moduleId)
+      : [...current, moduleId]
+    );
+  };
 
   return (
     <View style={styles.screen}>
@@ -191,26 +195,56 @@ function LearnListScreen({ navigation }: any) {
             <Ionicons name="chevron-forward" size={20} color={colors.muted} />
           </View>
         </Card>
-        {filtered.map((topic) => {
-          const item = getTopicProgress(db, topic.id);
-          const available = isTopicAvailable(topic, progress);
+        {curriculumModules.map((module, moduleIndex) => {
+          const allModuleTopics = module.topicIds
+            .map((topicId) => curriculum.find((topic) => topic.id === topicId))
+            .filter((topic): topic is LearningTopic => Boolean(topic));
+          const moduleMatches = module.title.toLowerCase().includes(normalizedQuery);
+          const moduleTopics = allModuleTopics.filter((topic) =>
+            !normalizedQuery || moduleMatches ||
+            topic.title.toLowerCase().includes(normalizedQuery) ||
+            topic.category.toLowerCase().includes(normalizedQuery)
+          );
+          if (moduleTopics.length === 0) return null;
+
+          const mastered = moduleTopics.filter((topic) => getTopicProgress(db, topic.id).status === 'dominado').length;
+          const expanded = normalizedQuery.length > 0 || expandedModules.includes(module.id);
           return (
-            <Card key={topic.id} onPress={() => navigation.navigate('Topic', { topicId: topic.id })}>
-              <View style={styles.topicHeader}>
-                <View>
-                  <Text style={styles.category}>{topic.category}</Text>
-                  <Text style={styles.cardTitle}>{topic.title}</Text>
+            <View key={module.id} style={styles.moduleSection}>
+              <Pressable style={styles.moduleCard} onPress={() => toggleModule(module.id)}>
+                <View style={styles.moduleTopline}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.eyebrow}>MÓDULO {moduleIndex + 1}</Text>
+                    <Text style={styles.cardTitle}>{module.title}</Text>
+                  </View>
+                  <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color={colors.purple} />
                 </View>
-                <View style={[styles.statusDot, { backgroundColor: available ? colors.green : colors.muted }]} />
-              </View>
-              <Text style={styles.cardSub}>{topic.description}</Text>
-              <View style={styles.topicFooter}>
-                <Text style={styles.miniLabel}>{Math.floor(topic.estimatedMinutes / 60)}h {topic.estimatedMinutes % 60}m</Text>
-                <Text style={[styles.statusText, item.status === 'dominado' && { color: colors.green }]}>
-                  {available ? statusLabels[item.status] : 'Bloqueado'}
-                </Text>
-              </View>
-            </Card>
+                <Text style={styles.cardSub}>{module.description}</Text>
+                <Text style={styles.moduleProgress}>{mastered}/{moduleTopics.length} tópicos dominados</Text>
+              </Pressable>
+              {expanded && moduleTopics.map((topic) => {
+                const item = getTopicProgress(db, topic.id);
+                const available = isTopicAvailable(topic, progress);
+                return (
+                  <Card key={topic.id} onPress={() => navigation.navigate('Topic', { topicId: topic.id })}>
+                    <View style={styles.topicHeader}>
+                      <View>
+                        <Text style={styles.category}>{topic.category}</Text>
+                        <Text style={styles.cardTitle}>{topic.title}</Text>
+                      </View>
+                      <View style={[styles.statusDot, { backgroundColor: available ? colors.green : colors.muted }]} />
+                    </View>
+                    <Text style={styles.cardSub}>{topic.description}</Text>
+                    <View style={styles.topicFooter}>
+                      <Text style={styles.miniLabel}>{Math.floor(topic.estimatedMinutes / 60)}h {topic.estimatedMinutes % 60}m</Text>
+                      <Text style={[styles.statusText, item.status === 'dominado' && { color: colors.green }]}>
+                        {available ? statusLabels[item.status] : 'Bloqueado'}
+                      </Text>
+                    </View>
+                  </Card>
+                );
+              })}
+            </View>
           );
         })}
       </ScrollView>
@@ -602,6 +636,10 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#242836' },
   cardTitle: { color: colors.text, fontSize: 16, fontWeight: '700', marginBottom: 4 },
   cardSub: { color: colors.muted, fontSize: 13, lineHeight: 20 },
+  moduleSection: { marginTop: 8 },
+  moduleCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 15, borderWidth: 1, borderColor: '#292D38' },
+  moduleTopline: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  moduleProgress: { color: colors.blue, fontSize: 11, fontWeight: '700', marginTop: 8 },
   category: { color: colors.purple, fontSize: 12, fontWeight: '800', textTransform: 'uppercase', marginBottom: 4 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   ring: { borderWidth: 8, borderColor: colors.purple, alignItems: 'center', justifyContent: 'center', backgroundColor: '#211F39' },
